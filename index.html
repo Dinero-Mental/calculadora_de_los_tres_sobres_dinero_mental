@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculadora de los Tres Sobres · Dinero Mental (DM-017)</title>
+  <style>
+    :root {
+      --bg-navy: #0D1B2A;
+      --bg-card: #13263B;
+      --bg-input: #0A1520;
+      --paper: #F5F0E8;
+      --paper-muted: #B8B2A6;
+      --amber: #F5A623;
+      --amber-soft: rgba(245, 166, 35, 0.14);
+      --red: #E8001D;
+      --red-soft: rgba(232, 0, 29, 0.16);
+      --green: #2ECC71;
+      --border: rgba(245, 240, 232, 0.14);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-navy);
+      color: var(--paper);
+      line-height: 1.5;
+      padding: 24px 16px 48px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 14px;
+    }
+
+    .glasses-icon {
+      display: inline-flex;
+      gap: 3px;
+      align-items: center;
+    }
+
+    .glasses-icon span {
+      display: inline-block;
+      width: 11px;
+      height: 8px;
+      border: 2px solid var(--red);
+      border-radius: 2px;
+    }
+
+    h1 {
+      font-size: clamp(1.65rem, 4vw, 2.25rem);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--paper-muted);
+      font-size: 0.98rem;
+      max-width: 580px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .step-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-num {
+      background: var(--amber);
+      color: var(--bg-navy);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    label {
+      font-size: 0.88rem;
+      color: var(--paper-muted);
+      font-weight: 500;
+    }
+
+    .currency-field {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .currency-field input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      color: var(--paper);
+      font-family: inherit;
+      font-size: 1.25rem;
+      font-weight: 700;
+      padding: 12px 38px 12px 16px;
+      transition: border-color 0.2s;
+    }
+
+    .currency-field input:focus {
+      outline: none;
+      border-color: var(--amber);
+    }
+
+    .currency-symbol {
+      position: absolute;
+      right: 14px;
+      color: var(--paper-muted);
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    .commitments-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .commitment-row {
+      display: grid;
+      grid-template-columns: 1fr 135px 38px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .commitment-row input[type="text"] {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--paper);
+      font-family: inherit;
+      font-size: 0.92rem;
+      padding: 10px 12px;
+    }
+
+    .commitment-row input[type="text"]:focus {
+      outline: none;
+      border-color: var(--amber);
+    }
+
+    .commitment-row .currency-field input {
+      font-size: 1rem;
+      padding: 9px 28px 9px 10px;
+      border-radius: 8px;
+    }
+
+    .commitment-row .currency-symbol {
+      right: 10px;
+      font-size: 0.9rem;
+    }
+
+    .btn-icon {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--paper-muted);
+      border-radius: 8px;
+      height: 38px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      transition: all 0.15s;
+    }
+
+    .btn-icon:hover {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .btn-add {
+      background: transparent;
+      border: 1px dashed var(--amber);
+      color: var(--amber);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.15s;
+    }
+
+    .btn-add:hover {
+      background: var(--amber-soft);
+    }
+
+    .available-banner {
+      background: linear-gradient(135deg, #162E47 0%, #0F2033 100%);
+      border: 1.5px solid var(--amber);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .available-label {
+      font-size: 0.92rem;
+      color: var(--paper-muted);
+    }
+
+    .available-sub {
+      font-size: 0.82rem;
+      color: var(--paper-muted);
+      margin-top: 3px;
+    }
+
+    .available-amount {
+      font-size: clamp(1.75rem, 5vw, 2.35rem);
+      font-weight: 800;
+      color: var(--amber);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .alert-box {
+      display: none;
+      background: var(--red-soft);
+      border: 1px solid var(--red);
+      color: var(--paper);
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+    }
+
+    .alert-box.visible {
+      display: block;
+    }
+
+    .envelopes-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .envelope-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .envelope-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .envelope-name {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .envelope-desc {
+      font-size: 0.83rem;
+      color: var(--paper-muted);
+    }
+
+    .envelope-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .pct-badge {
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 6px 10px;
+      border-radius: 6px;
+      min-width: 74px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .eur-input-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .envelope-eur-input {
+      width: 128px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--paper);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 1rem;
+      padding: 6px 26px 6px 10px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .envelope-eur-input:focus {
+      outline: none;
+      border-color: var(--amber);
+    }
+
+    .envelope-eur-input:disabled,
+    input[type="range"]:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .eur-unit {
+      position: absolute;
+      right: 9px;
+      color: var(--paper-muted);
+      font-size: 0.88rem;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #1D354F;
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--amber);
+      cursor: pointer;
+      border: 2px solid var(--bg-navy);
+    }
+
+    /* Progress & Balance Bar */
+    .balance-panel {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #0A1520;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--green);
+      transition: width 0.18s ease, background-color 0.18s ease;
+    }
+
+    .allocation-status {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+    }
+
+    .status-ok { color: var(--green); font-weight: 700; }
+    .status-warn { color: var(--amber); font-weight: 700; }
+    .status-over { color: var(--red); font-weight: 700; }
+
+    .btn-autofill {
+      margin-top: 10px;
+      background: var(--amber-soft);
+      border: 1px solid var(--amber);
+      color: var(--amber);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      width: 100%;
+      display: none;
+    }
+
+    .btn-autofill.visible {
+      display: block;
+    }
+
+    .actions-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn-primary {
+      background: var(--amber);
+      color: var(--bg-navy);
+      border: none;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 13px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--paper);
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 13px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--amber);
+    }
+
+    .btn-primary:disabled,
+    .btn-secondary:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-reset {
+      background: transparent;
+      border: none;
+      color: var(--paper-muted);
+      font-family: inherit;
+      font-size: 0.83rem;
+      text-decoration: underline;
+      cursor: pointer;
+      margin-top: 14px;
+      display: inline-block;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--paper);
+      color: var(--bg-navy);
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 10px 20px;
+      border-radius: 999px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 28px;
+      color: var(--paper-muted);
+      font-size: 0.82rem;
+    }
+
+    footer a {
+      color: var(--amber);
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    @media (max-width: 560px) {
+      .commitment-row {
+        grid-template-columns: 1fr 110px 34px;
+      }
+      .actions-row {
+        grid-template-columns: 1fr;
+      }
+      .envelope-top {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand-pill">
+        <span class="glasses-icon" aria-hidden="true"><span></span><span></span></span>
+        DINERO MENTAL · DM-017
+      </div>
+      <h1>Tu paga, tus decisiones</h1>
+      <p class="subtitle">Decide en frío el destino de tu paga extra antes de cobrarla. Sin hojas de cálculo ni fórmulas rígidas.</p>
+    </header>
+
+    <!-- PASO 1 -->
+    <section class="card" aria-labelledby="step1-heading">
+      <div class="step-header">
+        <div class="step-title" id="step1-heading"><span class="step-num">1</span> ¿Cuánto vas a cobrar en neto?</div>
+      </div>
+      <div class="input-group">
+        <label for="netPay">Importe neto estimado de tu paga extra (o ingreso puntual)</label>
+        <div class="currency-field">
+          <input type="number" id="netPay" value="1500.00" min="0" step="0.01" />
+          <span class="currency-symbol">€</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- PASO 2 -->
+    <section class="card" aria-labelledby="step2-heading">
+      <div class="step-header">
+        <div class="step-title" id="step2-heading"><span class="step-num">2</span> ¿Cuánto dinero está ya comprometido?</div>
+      </div>
+      <p style="font-size: 0.85rem; color: var(--paper-muted); margin-bottom: 14px;">
+        Resta compras ya hechas con tarjeta, regalos encargados o recibos que ya contabas cubrir con esta paga.
+      </p>
+      <div class="commitments-list" id="commitmentsList"></div>
+      <button type="button" class="btn-add" id="addCommitmentBtn">+ Añadir compromiso previo</button>
+    </section>
+
+    <!-- DISPONIBLE -->
+    <div class="available-banner" role="region" aria-live="polite">
+      <div>
+        <div class="available-label">Dinero realmente disponible para decidir</div>
+        <div class="available-sub" id="summaryMath">1.500,00 € esperados − 600,00 € comprometidos</div>
+      </div>
+      <div class="available-amount" id="availableDisplay">900,00 €</div>
+    </div>
+
+    <div class="alert-box" id="overAlert" role="alert"></div>
+
+    <!-- PASO 3 -->
+    <section class="card" aria-labelledby="step3-heading">
+      <div class="step-header">
+        <div class="step-title" id="step3-heading"><span class="step-num">3</span> Decide el destino en tres sobres</div>
+      </div>
+
+      <div class="envelopes-grid">
+        <!-- Sobre 1 -->
+        <div class="envelope-item">
+          <div class="envelope-top">
+            <div>
+              <div class="envelope-name" id="label-env-1">Sobre 1 · Colchón de respiración</div>
+              <div class="envelope-desc">Tranquilidad ante imprevistos o reducción de deuda cara</div>
+            </div>
+            <div class="envelope-controls">
+              <span class="pct-badge" id="pct1">27,78 %</span>
+              <div class="eur-input-wrap">
+                <input type="number" class="envelope-eur-input" id="eur1" value="250.00" min="0" step="0.01" aria-labelledby="label-env-1" />
+                <span class="eur-unit">€</span>
+              </div>
+            </div>
+          </div>
+          <input type="range" id="slider1" min="0" max="100" step="0.01" value="27.78" aria-label="Porcentaje para colchón de respiración" />
+        </div>
+
+        <!-- Sobre 2 -->
+        <div class="envelope-item">
+          <div class="envelope-top">
+            <div>
+              <div class="envelope-name" id="label-env-2">Sobre 2 · Gastos futuros previsibles</div>
+              <div class="envelope-desc">Seguro del coche, impuestos, dentista o vuelta al cole</div>
+            </div>
+            <div class="envelope-controls">
+              <span class="pct-badge" id="pct2">16,67 %</span>
+              <div class="eur-input-wrap">
+                <input type="number" class="envelope-eur-input" id="eur2" value="150.00" min="0" step="0.01" aria-labelledby="label-env-2" />
+                <span class="eur-unit">€</span>
+              </div>
+            </div>
+          </div>
+          <input type="range" id="slider2" min="0" max="100" step="0.01" value="16.67" aria-label="Porcentaje para gastos futuros previsibles" />
+        </div>
+
+        <!-- Sobre 3 -->
+        <div class="envelope-item">
+          <div class="envelope-top">
+            <div>
+              <div class="envelope-name" id="label-env-3">Sobre 3 · Disfrute sin culpa</div>
+              <div class="envelope-desc">Regalos pendientes, cenas y celebraciones con margen claro</div>
+            </div>
+            <div class="envelope-controls">
+              <span class="pct-badge" id="pct3">55,56 %</span>
+              <div class="eur-input-wrap">
+                <input type="number" class="envelope-eur-input" id="eur3" value="500.00" min="0" step="0.01" aria-labelledby="label-env-3" />
+                <span class="eur-unit">€</span>
+              </div>
+            </div>
+          </div>
+          <input type="range" id="slider3" min="0" max="100" step="0.01" value="55.56" aria-label="Porcentaje para disfrute sin culpa" />
+        </div>
+      </div>
+
+      <div class="balance-panel">
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="allocation-status" aria-live="polite">
+          <span>Total asignado: <strong id="totalAssignedText">900,00 € (100,00 %)</strong></span>
+          <span id="balanceHint" class="status-ok">Tu reparto está cuadrado al céntimo.</span>
+        </div>
+        <button type="button" class="btn-autofill" id="autofillThirdBtn">Asignar el resto al tercer sobre</button>
+      </div>
+
+      <div class="actions-row">
+        <button type="button" class="btn-primary" id="copyPlanBtn">Copiar plan anónimo</button>
+        <button type="button" class="btn-secondary" id="downloadCardBtn">Descargar tarjeta PNG</button>
+      </div>
+
+      <div style="text-align: center;">
+        <button type="button" class="btn-reset" id="resetBtn">Restablecer ejemplo del vídeo (1.500 €)</button>
+      </div>
+    </section>
+
+    <footer>
+      <p>Herramienta educativa 100 % privada: tus cifras nunca salen de tu dispositivo.</p>
+      <p style="margin-top: 6px;">
+        <a href="https://www.youtube.com/@Dinero_Mental" target="_blank" rel="noopener noreferrer">Dinero Mental</a> · Mejora tu mente y mejora tu dinero.
+      </p>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const CHANNEL_URL = 'https://www.youtube.com/@Dinero_Mental';
+
+    // Internal state stored in integer cents
+    let netCents = 150000;
+    let commitments = [
+      { label: 'Teléfono comprado en noviembre', cents: 40000 },
+      { label: 'Regalos ya encargados', cents: 20000 }
+    ];
+    let envelopeCents = [25000, 15000, 50000];
+
+    const netPayEl = document.getElementById('netPay');
+    const commitmentsListEl = document.getElementById('commitmentsList');
+    const addCommitmentBtn = document.getElementById('addCommitmentBtn');
+    const availableDisplayEl = document.getElementById('availableDisplay');
+    const summaryMathEl = document.getElementById('summaryMath');
+    const overAlertEl = document.getElementById('overAlert');
+
+    const sliders = [
+      document.getElementById('slider1'),
+      document.getElementById('slider2'),
+      document.getElementById('slider3')
+    ];
+    const eurInputs = [
+      document.getElementById('eur1'),
+      document.getElementById('eur2'),
+      document.getElementById('eur3')
+    ];
+    const pctBadges = [
+      document.getElementById('pct1'),
+      document.getElementById('pct2'),
+      document.getElementById('pct3')
+    ];
+
+    const progressFillEl = document.getElementById('progressFill');
+    const totalAssignedTextEl = document.getElementById('totalAssignedText');
+    const balanceHintEl = document.getElementById('balanceHint');
+    const autofillThirdBtn = document.getElementById('autofillThirdBtn');
+    const copyPlanBtn = document.getElementById('copyPlanBtn');
+    const downloadCardBtn = document.getElementById('downloadCardBtn');
+
+    function toCents(val) {
+      const cleaned = String(val).trim().replace(',', '.');
+      if (cleaned === '') return 0;
+      const num = parseFloat(cleaned);
+      if (isNaN(num) || num < 0) return 0;
+      return Math.round(num * 100);
+    }
+
+    function fromCentsToInput(cents) {
+      return (cents / 100).toFixed(2);
+    }
+
+    function formatEUR(cents) {
+      return (cents / 100).toLocaleString('es-ES', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) + ' €';
+    }
+
+    // Computes display percentages that sum to exactly 100.00% when balanced
+    function getNormalizedPercentages(centsArr, totalCents) {
+      if (totalCents <= 0) return ['0,00 %', '0,00 %', '0,00 %'];
+      const assigned = centsArr[0] + centsArr[1] + centsArr[2];
+      const rawPcts = centsArr.map(c => (c / totalCents) * 100);
+
+      if (assigned === totalCents) {
+        const p1 = Math.round(rawPcts[0] * 100) / 100;
+        const p2 = Math.round(rawPcts[1] * 100) / 100;
+        const p3 = Math.max(0, Math.round((100 - p1 - p2) * 100) / 100);
+        return [p1, p2, p3].map(p => p.toLocaleString('es-ES', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        }) + ' %');
+      }
+
+      return rawPcts.map(p => p.toLocaleString('es-ES', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) + ' %');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    function getTotals() {
+      const committedCents = commitments.reduce((sum, item) => sum + item.cents, 0);
+      const rawDiffCents = netCents - committedCents;
+      const availableCents = Math.max(0, rawDiffCents);
+      return { netCents, committedCents, availableCents, rawDiffCents };
+    }
+
+    function renderCommitments() {
+      commitmentsListEl.textContent = '';
+      commitments.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'commitment-row';
+
+        const labelInput = document.createElement('input');
+        labelInput.type = 'text';
+        labelInput.value = item.label;
+        labelInput.placeholder = 'Concepto (ej. cena, tarjeta...)';
+        labelInput.setAttribute('aria-label', `Concepto del compromiso ${idx + 1}`);
+        labelInput.addEventListener('input', (e) => {
+          commitments[idx].label = e.target.value;
+        });
+
+        const fieldWrap = document.createElement('div');
+        fieldWrap.className = 'currency-field';
+
+        const amountInput = document.createElement('input');
+        amountInput.type = 'number';
+        amountInput.min = '0';
+        amountInput.step = '0.01';
+        amountInput.value = fromCentsToInput(item.cents);
+        amountInput.setAttribute('aria-label', `Importe del compromiso ${idx + 1} en euros`);
+        amountInput.addEventListener('input', (e) => {
+          commitments[idx].cents = toCents(e.target.value);
+          syncUI(true);
+        });
+
+        const symbol = document.createElement('span');
+        symbol.className = 'currency-symbol';
+        symbol.textContent = '€';
+
+        fieldWrap.appendChild(amountInput);
+        fieldWrap.appendChild(symbol);
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'btn-icon';
+        removeBtn.title = 'Eliminar compromiso';
+        removeBtn.setAttribute('aria-label', `Eliminar compromiso ${idx + 1}`);
+        removeBtn.textContent = '×';
+        removeBtn.addEventListener('click', () => {
+          commitments.splice(idx, 1);
+          renderCommitments();
+          syncUI(true);
+        });
+
+        row.appendChild(labelInput);
+        row.appendChild(fieldWrap);
+        row.appendChild(removeBtn);
+        commitmentsListEl.appendChild(row);
+      });
+    }
+
+    function syncUI(updateInputs) {
+      const { netCents, committedCents, availableCents, rawDiffCents } = getTotals();
+
+      availableDisplayEl.textContent = formatEUR(availableCents);
+      summaryMathEl.textContent = `${formatEUR(netCents)} esperados − ${formatEUR(committedCents)} comprometidos`;
+
+      if (netPayEl.value.trim() === '' || netCents === 0) {
+        overAlertEl.textContent = 'Introduce el importe neto estimado de tu paga extra para ajustar tus sobres.';
+        overAlertEl.classList.add('visible');
+      } else if (rawDiffCents < 0) {
+        overAlertEl.textContent = `Atención: Tus compromisos previos superan la paga esperada por ${formatEUR(Math.abs(rawDiffCents))}. Conviene frenar nuevos gastos antes de repartir sobres.`;
+        overAlertEl.classList.add('visible');
+      } else {
+        overAlertEl.classList.remove('visible');
+      }
+
+      // Preserve envelopeCents in memory even if netPay is temporarily cleared
+      const envelopesDisabled = availableCents <= 0;
+      const pctStrings = getNormalizedPercentages(envelopeCents, availableCents);
+
+      for (let i = 0; i < 3; i++) {
+        eurInputs[i].disabled = envelopesDisabled;
+        sliders[i].disabled = envelopesDisabled;
+
+        if (updateInputs) {
+          eurInputs[i].value = fromCentsToInput(envelopeCents[i]);
+        }
+
+        // Dynamic max for slider so user cannot exceed 100% by dragging
+        const otherSum = envelopeCents.reduce((sum, val, j) => (j === i ? sum : sum + val), 0);
+        const maxCentsForThis = Math.max(0, availableCents - otherSum);
+        const maxPctForThis = availableCents > 0 ? Math.min(100, (maxCentsForThis / availableCents) * 100) : 0;
+
+        sliders[i].max = maxPctForThis.toFixed(2);
+        const currentPct = availableCents > 0 ? Math.min(maxPctForThis, (envelopeCents[i] / availableCents) * 100) : 0;
+        sliders[i].value = currentPct.toFixed(2);
+        pctBadges[i].textContent = pctStrings[i];
+      }
+
+      const assignedCents = envelopeCents.reduce((a, b) => a + b, 0);
+      const diffCents = availableCents - assignedCents;
+      const totalPctNum = availableCents > 0 ? (assignedCents / availableCents) * 100 : 0;
+      const totalPctDisplay = (diffCents === 0 && availableCents > 0 ? 100 : totalPctNum).toLocaleString('es-ES', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }) + ' %';
+
+      totalAssignedTextEl.textContent = `${formatEUR(assignedCents)} (${totalPctDisplay})`;
+
+      const fillWidth = availableCents > 0 ? Math.min(100, (assignedCents / availableCents) * 100) : 0;
+      progressFillEl.style.width = `${fillWidth}%`;
+
+      let isBalanced = false;
+
+      if (envelopesDisabled) {
+        progressFillEl.style.backgroundColor = 'var(--red)';
+        balanceHintEl.textContent = 'Esperando saldo disponible válido.';
+        balanceHintEl.className = 'status-over';
+        autofillThirdBtn.classList.remove('visible');
+      } else if (diffCents === 0) {
+        progressFillEl.style.backgroundColor = 'var(--green)';
+        balanceHintEl.textContent = 'Tu reparto está cuadrado al céntimo.';
+        balanceHintEl.className = 'status-ok';
+        autofillThirdBtn.classList.remove('visible');
+        isBalanced = true;
+      } else if (diffCents > 0) {
+        progressFillEl.style.backgroundColor = 'var(--amber)';
+        balanceHintEl.textContent = `Faltan ${formatEUR(diffCents)} por asignar.`;
+        balanceHintEl.className = 'status-warn';
+        autofillThirdBtn.textContent = `Asignar el resto (${formatEUR(diffCents)}) al tercer sobre`;
+        autofillThirdBtn.classList.add('visible');
+      } else {
+        progressFillEl.style.backgroundColor = 'var(--red)';
+        balanceHintEl.textContent = `Te pasas por ${formatEUR(Math.abs(diffCents))}.`;
+        balanceHintEl.className = 'status-over';
+        autofillThirdBtn.classList.remove('visible');
+      }
+
+      copyPlanBtn.disabled = !isBalanced;
+      downloadCardBtn.disabled = !isBalanced;
+    }
+
+    // Event Listeners
+    netPayEl.addEventListener('input', (e) => {
+      netCents = toCents(e.target.value);
+      syncUI(false);
+    });
+
+    addCommitmentBtn.addEventListener('click', () => {
+      commitments.push({ label: '', cents: 0 });
+      renderCommitments();
+      syncUI(true);
+    });
+
+    eurInputs.forEach((inp, idx) => {
+      inp.addEventListener('input', (e) => {
+        envelopeCents[idx] = toCents(e.target.value);
+        syncUI(false);
+      });
+      inp.addEventListener('blur', () => {
+        eurInputs[idx].value = fromCentsToInput(envelopeCents[idx]);
+      });
+    });
+
+    sliders.forEach((sl, idx) => {
+      sl.addEventListener('input', (e) => {
+        const { availableCents } = getTotals();
+        if (availableCents <= 0) return;
+        const pct = parseFloat(e.target.value) || 0;
+        const otherSum = envelopeCents.reduce((sum, val, j) => (j === idx ? sum : sum + val), 0);
+        const maxAllowed = Math.max(0, availableCents - otherSum);
+        const computedCents = Math.min(maxAllowed, Math.round((availableCents * pct) / 100));
+        envelopeCents[idx] = computedCents;
+        syncUI(true);
+      });
+    });
+
+    autofillThirdBtn.addEventListener('click', () => {
+      const { availableCents } = getTotals();
+      const rest = Math.max(0, availableCents - (envelopeCents[0] + envelopeCents[1]));
+      envelopeCents[2] = rest;
+      syncUI(true);
+    });
+
+    copyPlanBtn.addEventListener('click', async () => {
+      if (copyPlanBtn.disabled) return;
+      const { availableCents } = getTotals();
+      const [p1, p2, p3] = getNormalizedPercentages(envelopeCents, availableCents);
+
+      const text = [
+        '🧭 MI PLAN DE PAGA EXTRA · DINERO MENTAL',
+        'Decidido en frío antes de cobrar:',
+        `• Colchón de respiración: ${p1}`,
+        `• Gastos futuros previsibles: ${p2}`,
+        `• Disfrute sin culpa: ${p3}`,
+        '',
+        'Mejora tu mente y mejora tu dinero.',
+        CHANNEL_URL
+      ].join('\n');
+
+      let copied = false;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          copied = true;
+        }
+      } catch (err) {
+        copied = false;
+      }
+
+      if (!copied) {
+        const helper = document.createElement('textarea');
+        helper.value = text;
+        helper.setAttribute('readonly', '');
+        helper.style.position = 'fixed';
+        helper.style.opacity = '0';
+        document.body.appendChild(helper);
+        helper.select();
+        try {
+          copied = document.execCommand('copy');
+        } catch (e2) {
+          copied = false;
+        }
+        document.body.removeChild(helper);
+      }
+
+      if (copied) {
+        showToast('Plan anónimo copiado al portapapeles');
+      } else {
+        showToast('No se pudo copiar automáticamente en este navegador.');
+      }
+    });
+
+    downloadCardBtn.addEventListener('click', () => {
+      if (downloadCardBtn.disabled) return;
+      const { availableCents } = getTotals();
+      const [p1, p2, p3] = getNormalizedPercentages(envelopeCents, availableCents);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1080;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#0D1B2A';
+      ctx.fillRect(0, 0, 1080, 1080);
+
+      ctx.strokeStyle = '#F5A623';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(48, 48, 984, 984);
+
+      ctx.fillStyle = '#F5A623';
+      ctx.font = 'bold 26px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.fillText('DINERO MENTAL · MÉTODO DE LOS 3 SOBRES', 96, 132);
+
+      ctx.fillStyle = '#F5F0E8';
+      ctx.font = '800 56px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.fillText('Tu paga, tus decisiones.', 96, 218);
+
+      ctx.fillStyle = '#B8B2A6';
+      ctx.font = '400 28px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.fillText('Reparto decidido en frío antes de cobrar:', 96, 276);
+
+      const items = [
+        { title: 'Sobre 1 · Colchón de respiración', pct: p1, y: 400 },
+        { title: 'Sobre 2 · Gastos futuros previsibles', pct: p2, y: 570 },
+        { title: 'Sobre 3 · Disfrute sin culpa', pct: p3, y: 740 }
+      ];
+
+      items.forEach((item) => {
+        ctx.fillStyle = '#13263B';
+        ctx.fillRect(96, item.y - 55, 888, 125);
+        ctx.fillStyle = '#F5F0E8';
+        ctx.font = 'bold 32px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.fillText(item.title, 130, item.y + 18);
+
+        ctx.fillStyle = '#F5A623';
+        ctx.font = '800 42px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(item.pct, 945, item.y + 20);
+        ctx.textAlign = 'left';
+      });
+
+      ctx.fillStyle = '#B8B2A6';
+      ctx.font = '500 24px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+      ctx.fillText('Mejora tu mente y mejora tu dinero · Dinero Mental', 96, 965);
